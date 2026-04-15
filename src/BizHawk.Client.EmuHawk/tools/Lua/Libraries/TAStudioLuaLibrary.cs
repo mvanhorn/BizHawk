@@ -562,6 +562,29 @@ namespace BizHawk.Client.EmuHawk
 			return branch.Uuid.ToString("D");
 		}
 
+		[LuaMethodExample("""
+			tastudio.delete_branch_by_id("97021544-2454-4483-824f-47f75e7fcb6a");
+		""")]
+		[LuaMethod(
+			name: "delete_branch_by_id",
+			description: "Deletes the branch with the given UUID."
+				+ " There is no confirmation, so remember to back up your project before botting with it.")]
+		public void DeleteBranchByID(string id)
+		{
+			if (!Guid.TryParseExact(id, format: "D", out var parsed))
+			{
+				Log($"not a valid UUID: {id}");
+				return;
+			}
+			var found = Tastudio.CurrentTasMovie.Branches.FirstOrDefault(b => b.Uuid == parsed);
+			if (found is null)
+			{
+				Log($"no such branch: {id}");
+				return;
+			}
+			Tastudio.CurrentTasMovie.Branches.Remove(found);
+		}
+
 		[LuaMethodExample("local sttasget = tastudio.getmarker( 500 );")]
 		[LuaMethod(
 			name: "getmarker",
